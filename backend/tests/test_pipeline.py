@@ -26,3 +26,9 @@ def test_empty_text():
 
     with pytest.raises(ValueError):
         summarize_text("")
+
+from app.services.abstractive import (
+    generate_abstractive_summary,
+    hierarchical_summary,
+    generate_hybrid_summary
+)
