@@ -27,11 +27,15 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
 
   const handleFilePick = (file) => {
     if (!file) return;
+
     if (!isAllowedFile(file)) {
       setSelectedFile(null);
-      setValidationError('Unsupported file format. Please select a PDF, DOCX, or TXT file.');
+      setValidationError(
+        'Unsupported format. Upload PDF, DOCX, TXT, JPG, JPEG, or PNG.'
+      );
       return;
     }
+
     setValidationError('');
     setSelectedFile(file);
   };
@@ -40,15 +44,18 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
     event.preventDefault();
     setIsDragging(false);
     if (isLoading) return;
+
     const droppedFile = event.dataTransfer.files?.[0];
     handleFilePick(droppedFile);
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
     if (!selectedFile) {
       setValidationError('Please upload a PDF, DOCX, TXT, JPG, JPEG, or PNG file.'); return;
     }
+
     setValidationError('');
     onSubmit(selectedFile, summaryLength, referenceSummary.trim());
   };
@@ -108,8 +115,9 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
           </div>
 
           <p className="text-sm font-medium text-slate-800">
-            Drop your document here, or <span className="text-indigo-600">browse files</span>
+            Drop your file here, or <span className="text-indigo-600">browse files</span>
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
             Supports PDF, DOCX, TXT, JPG, JPEG, and PNG
           </p>
@@ -125,6 +133,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
                 {formatFileSize(selectedFile.size)}
               </p>
             </div>
+
             <button
               type="button"
               disabled={isLoading}
@@ -167,10 +176,10 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
           {isLoading ? (
             <>
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Processing Document...
+              Processing File...
             </>
           ) : (
-            'Summarize Document'
+            'Summarize File'
           )}
         </button>
       </div>
