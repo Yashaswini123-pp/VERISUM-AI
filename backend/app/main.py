@@ -64,7 +64,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+ALLOWED_EXTENSIONS = {
+    ".pdf", ".docx", ".txt",
+    ".jpg", ".jpeg", ".png"
+}
 VALID_LENGTHS = {"short", "medium", "detailed"}
 
 
@@ -147,7 +150,10 @@ def summarize_text_route(
 
 @app.post("/summarize/file", tags=["summarize"])
 async def summarize_file_route(
-    file: UploadFile = File(..., description="PDF, DOCX, or TXT file to summarise"),
+    file: UploadFile = File(
+    ...,
+    description="PDF, DOCX, TXT, JPG, JPEG, or PNG file to summarise"
+),
     summary_length: str = Form(
         "medium", description="Compression level: short | medium | detailed"
     ),
@@ -168,7 +174,7 @@ async def summarize_file_route(
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=422,
-            detail="Unsupported file type. Upload a PDF, DOCX, or TXT file.",
+            detail="Unsupported file type. Upload PDF, DOCX, TXT, JPG, JPEG, or PNG.",
         )
 
     contents = await file.read()
