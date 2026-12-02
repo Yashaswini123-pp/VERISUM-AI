@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import LengthSelector from './LengthSelector';
 import ReferenceSummaryInput from './ReferenceSummaryInput';
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt'];
-
+const ALLOWED_EXTENSIONS = [
+  '.pdf', '.docx', '.txt', '.jpg', '.jpeg', '.png'
+];
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -46,8 +47,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!selectedFile) {
-      setValidationError('Please upload a PDF, DOCX, or TXT document first.');
-      return;
+      setValidationError('Please upload a PDF, DOCX, TXT, JPG, JPEG, or PNG file.'); return;
     }
     setValidationError('');
     onSubmit(selectedFile, summaryLength, referenceSummary.trim());
@@ -57,7 +57,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <span className="block text-sm font-medium text-slate-700 mb-2">
-          Upload Document
+          Upload Document or Image
         </span>
 
         <div
@@ -76,16 +76,15 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
               fileInputRef.current?.click();
             }
           }}
-          className={`rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors cursor-pointer ${
-            isDragging
-              ? 'border-indigo-500 bg-indigo-50/70'
-              : 'border-slate-300 bg-slate-50/60 hover:border-indigo-400 hover:bg-slate-50'
-          } ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
+          className={`rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors cursor-pointer ${isDragging
+            ? 'border-indigo-500 bg-indigo-50/70'
+            : 'border-slate-300 bg-slate-50/60 hover:border-indigo-400 hover:bg-slate-50'
+            } ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
         >
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.docx,.txt"
+            accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,image/jpeg,image/png"
             disabled={isLoading}
             onChange={(e) => handleFilePick(e.target.files?.[0])}
             className="hidden"
@@ -112,7 +111,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
             Drop your document here, or <span className="text-indigo-600">browse files</span>
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Supports PDF, DOCX, and TXT documents
+            Supports PDF, DOCX, TXT, JPG, JPEG, and PNG
           </p>
         </div>
 

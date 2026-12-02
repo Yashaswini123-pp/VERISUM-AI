@@ -1,13 +1,26 @@
-
+import os
+import shutil
 from pathlib import Path
 
 from pypdf import PdfReader
 from docx import Document
+from PIL import Image, ImageOps, UnidentifiedImageError
+import pytesseract
+
+
+# Configure Tesseract OCR on Windows
+tesseract_path = os.environ.get(
+    "TESSERACT_CMD",
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+)
+
+if Path(tesseract_path).exists():
+    pytesseract.pytesseract.tesseract_cmd = tesseract_path
+elif shutil.which("tesseract"):
+    pytesseract.pytesseract.tesseract_cmd = shutil.which("tesseract")
 
 
 def extract_pdf(file_path):
-    """Extract text from a PDF file using pypdf."""
-
     path = Path(file_path)
 
     if not path.exists():
@@ -17,13 +30,9 @@ def extract_pdf(file_path):
         raise ValueError("File must be a PDF.")
 
     reader = PdfReader(str(path))
-
-    text_parts = []
-
-    for page in reader.pages:
-        text_parts.append(page.extract_text() or "")
-
-    text = "\n".join(text_parts).strip()
+    text = "\n".join(
+        page.extract_text() or "" for page in reader.pages
+    ).strip()
 
     if not text:
         raise ValueError("No readable text found in PDF.")
@@ -32,8 +41,6 @@ def extract_pdf(file_path):
 
 
 def extract_docx(file_path):
-    """Extract text from a DOCX file."""
-
     path = Path(file_path)
 
     if not path.exists():
@@ -43,14 +50,9 @@ def extract_docx(file_path):
         raise ValueError("File must be a DOCX document.")
 
     document = Document(str(path))
-
-    paragraphs = [
-        paragraph.text
-        for paragraph in document.paragraphs
-        if paragraph.text.strip()
-    ]
-
-    text = "\n".join(paragraphs).strip()
+    text = "\n".join(
+        p.text for p in document.paragraphs if p.text.strip()
+    ).strip()
 
     if not text:
         raise ValueError("No readable text found in DOCX.")
@@ -59,8 +61,6 @@ def extract_docx(file_path):
 
 
 def extract_txt(file_path):
-    """Extract text from a TXT file."""
-
     path = Path(file_path)
 
     if not path.exists():
@@ -77,9 +77,38 @@ def extract_txt(file_path):
     return text
 
 
-def extract_text_from_file(file_path):
-    """Detect file type and extract its text."""
+def extract_image(file_path):
+    """Extract visible text from an image using Tesseract OCR."""
 
+    path = Path(file_path)
+
+    if not path.exists():
+        raise FileNotFoundError("Image file not found.")
+
+    if path.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
+        raise ValueError("File must be JPG, JPEG, or PNG.")
+
+    try:
+        with Image.open(path) as image:
+            image = image.convert("RGB")
+            text = pytesseract.image_to_string(image).strip()
+
+        if not text:
+            raise ValueError(
+                "No readable text found in image. Try a clearer image."
+            )
+
+        return text
+
+    except UnidentifiedImageError as exc:
+        raise ValueError("Unable to read this image file.") from exc
+    except pytesseract.TesseractNotFoundError as exc:
+        raise RuntimeError(
+            "Tesseract OCR is not installed or its path is not configured."
+        ) from exc
+
+
+def extract_text_from_file(file_path):
     path = Path(file_path)
 
     if not path.exists():
@@ -89,22 +118,19 @@ def extract_text_from_file(file_path):
 
     if extension == ".pdf":
         return extract_pdf(path)
-
     elif extension == ".docx":
         return extract_docx(path)
-
     elif extension == ".txt":
         return extract_txt(path)
-
+    elif extension in {".jpg", ".jpeg", ".png"}:
+        return extract_image(path)
     else:
         raise ValueError(
-            "Unsupported file type. Use PDF, DOCX, or TXT."
+            "Unsupported file type. Use PDF, DOCX, TXT, JPG, JPEG, or PNG."
         )
 
 
 def extract_text_from_string(text):
-    """Accept text entered directly by the user."""
-
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Please enter some text.")
 
