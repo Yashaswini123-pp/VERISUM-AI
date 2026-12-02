@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import LengthSelector from './LengthSelector';
 import ReferenceSummaryInput from './ReferenceSummaryInput';
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt'];
+const ALLOWED_EXTENSIONS = [
+  '.pdf', '.docx', '.txt', '.jpg', '.jpeg', '.png'
+];
 
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -26,11 +28,15 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
 
   const handleFilePick = (file) => {
     if (!file) return;
+
     if (!isAllowedFile(file)) {
       setSelectedFile(null);
-      setValidationError('Unsupported file format. Please select a PDF, DOCX, or TXT file.');
+      setValidationError(
+        'Unsupported format. Upload PDF, DOCX, TXT, JPG, JPEG, or PNG.'
+      );
       return;
     }
+
     setValidationError('');
     setSelectedFile(file);
   };
@@ -39,16 +45,21 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
     event.preventDefault();
     setIsDragging(false);
     if (isLoading) return;
+
     const droppedFile = event.dataTransfer.files?.[0];
     handleFilePick(droppedFile);
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
     if (!selectedFile) {
-      setValidationError('Please upload a PDF, DOCX, or TXT document first.');
+      setValidationError(
+        'Please upload a document or image first.'
+      );
       return;
     }
+
     setValidationError('');
     onSubmit(selectedFile, summaryLength, referenceSummary.trim());
   };
@@ -57,7 +68,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <span className="block text-sm font-medium text-slate-700 mb-2">
-          Upload Document
+          Upload Document or Image
         </span>
 
         <div
@@ -85,7 +96,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.docx,.txt"
+            accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,image/jpeg,image/png"
             disabled={isLoading}
             onChange={(e) => handleFilePick(e.target.files?.[0])}
             className="hidden"
@@ -109,10 +120,11 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
           </div>
 
           <p className="text-sm font-medium text-slate-800">
-            Drop your document here, or <span className="text-indigo-600">browse files</span>
+            Drop your file here, or <span className="text-indigo-600">browse files</span>
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
-            Supports PDF, DOCX, and TXT documents
+            Supports PDF, DOCX, TXT, JPG, JPEG, and PNG
           </p>
         </div>
 
@@ -126,6 +138,7 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
                 {formatFileSize(selectedFile.size)}
               </p>
             </div>
+
             <button
               type="button"
               disabled={isLoading}
@@ -168,10 +181,10 @@ function FileUpload({ onSubmit, isLoading = false, initialLength = 'medium' }) {
           {isLoading ? (
             <>
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Processing Document...
+              Processing File...
             </>
           ) : (
-            'Summarize Document'
+            'Summarize File'
           )}
         </button>
       </div>
