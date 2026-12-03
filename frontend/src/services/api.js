@@ -81,7 +81,7 @@ export async function summarizeText(
 }
 
 /**
- * Summarize an uploaded PDF, DOCX, or TXT file.
+ * Summarize an uploaded PDF, DOCX, TXT, JPG, JPEG, or PNG file.
  * @param {File} file
  * @param {'short' | 'medium' | 'detailed'} summaryLength
  * @param {string} referenceSummary
