@@ -123,9 +123,6 @@ def extract_text_from_file(file_path):
         return extract_txt(path)
     elif extension in {".jpg", ".jpeg", ".png"}:
         return extract_image(path)
-    elif extension in {".jpg", ".jpeg", ".png"}:
-        return extract_image(path)
-
     else:
         raise ValueError(
             "Unsupported file type. Use PDF, DOCX, TXT, JPG, JPEG, or PNG."
