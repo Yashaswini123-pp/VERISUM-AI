@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 from docx import Document
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image,UnidentifiedImageError
 import pytesseract
 
 
@@ -106,6 +106,8 @@ def extract_image(file_path):
         raise RuntimeError(
             "Tesseract OCR is not installed or its path is not configured."
         ) from exc
+
+
 def summarize_flowchart_text(text):
     """Generate a meaningful summary from OCR text of a flowchart."""
 
@@ -144,6 +146,8 @@ def summarize_flowchart_text(text):
         return None
 
     return " ".join(summary)
+
+
 def extract_text_from_file(file_path):
     path = Path(file_path)
 
