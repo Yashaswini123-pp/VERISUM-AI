@@ -11,7 +11,10 @@ import logging
 
 from app.services.abstractive import generate_abstractive_summary
 from app.services.chunking import hierarchical_extractive_summarize
-from app.services.document_processor import extract_text_from_file, extract_text_from_string
+from app.services.document_processor import (
+    extract_text_from_file,
+    summarize_flowchart_text,
+)
 from app.services.preprocessing import preprocess_document
 from app.services.quality_metrics import compute_quality_metrics
 
@@ -24,16 +27,26 @@ def summarize_file(
     reference_summary=None,
     abstractive_backend="auto",
 ):
-    """Extract text from a supported file and run the full summarization pipeline."""
+    """Extract text and summarize documents or flowchart images."""
+
     logger.info("Summarizing file input (length=%s).", summary_length)
+
     original_text = extract_text_from_file(file_path)
+
+    extension = str(file_path).lower().split(".")[-1]
+
+    if extension in {"jpg", "jpeg", "png"}:
+        flowchart_summary = summarize_flowchart_text(original_text)
+
+        if flowchart_summary:
+            original_text = flowchart_summary
+
     return summarize_text(
         original_text,
         summary_length=summary_length,
         reference_summary=reference_summary,
         abstractive_backend=abstractive_backend,
     )
-
 
 def summarize_text(
     text,
