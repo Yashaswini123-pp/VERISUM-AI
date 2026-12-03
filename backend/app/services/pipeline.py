@@ -13,6 +13,7 @@ from app.services.abstractive import generate_abstractive_summary
 from app.services.chunking import hierarchical_extractive_summarize
 from app.services.document_processor import (
     extract_text_from_file,
+    extract_text_from_string,
     summarize_flowchart_text,
 )
 from app.services.preprocessing import preprocess_document
