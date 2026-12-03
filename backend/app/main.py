@@ -161,7 +161,7 @@ async def summarize_file_route(
     ),
 ):
     """
-    Summarise an uploaded document file (.pdf, .docx, or .txt) with chunking,
+    Summarise an uploaded document or image file (.pdf, .docx, .txt, .jpg, .jpeg, or .png) with chunking,
     extractive + abstractive outputs, and quality metrics.
     """
     _validate_summary_length(summary_length)
