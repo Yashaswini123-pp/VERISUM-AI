@@ -39,8 +39,10 @@ def summarize_file(
     if extension in {"jpg", "jpeg", "png"}:
         flowchart_summary = summarize_flowchart_text(original_text)
 
-        if flowchart_summary:
-            original_text = flowchart_summary
+if flowchart_summary:
+    original_text = f"{original_text}
+ \n\nFlowchart interpretation: {
+    flowchart_summary}"
 
     return summarize_text(
         original_text,
