@@ -90,7 +90,7 @@ def _normalize_reference_summary(reference_summary: Optional[str]) -> Optional[s
 def health():
     """Basic health-check — returns service name and status."""
     return {"status": "ok", "service": "VeriSum AI"}
-    
+
 @app.get("/health", tags=["health"])
 def health_check():
     return {"status": "ok"}
