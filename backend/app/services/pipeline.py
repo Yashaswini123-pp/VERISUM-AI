@@ -36,13 +36,16 @@ def summarize_file(
 
     extension = str(file_path).lower().split(".")[-1]
 
+    flowchart_summary = None
+
     if extension in {"jpg", "jpeg", "png"}:
         flowchart_summary = summarize_flowchart_text(original_text)
 
-if flowchart_summary:
-    original_text = f"{original_text}
- \n\nFlowchart interpretation: {
-    flowchart_summary}"
+    if flowchart_summary:
+        original_text = (
+            f"{original_text}\n\n"
+            f"Flowchart interpretation: {flowchart_summary}"
+        )
 
     return summarize_text(
         original_text,
@@ -51,6 +54,7 @@ if flowchart_summary:
         abstractive_backend=abstractive_backend,
     )
 
+
 def summarize_text(
     text,
     summary_length="medium",
@@ -58,6 +62,7 @@ def summarize_text(
     abstractive_backend="auto",
 ):
     """Run preprocessing, extractive (or hierarchical) + abstractive summarization, and metrics."""
+
     if reference_summary is not None and not isinstance(reference_summary, str):
         raise ValueError("reference_summary must be a string when provided.")
 
@@ -79,6 +84,7 @@ def summarize_text(
     chunks_arg = (
         extractive_result["chunks"] if extractive_result["chunking_used"] else None
     )
+
     abstractive_result = generate_abstractive_summary(
         sentences,
         summary_length=summary_length,
